@@ -27,4 +27,4 @@ The daily draft board can rank real players against each other through a Firebas
 - `database.rules.json` is pasted into the database's Rules tab. Anyone can read one day's scores and add one score per device per day. Scores can't be changed or deleted, and no names are stored.
 - A score is saved at `draftday/scores/<date>/<random device id>` as `{pts, cum[5], at}`.
 - Once the database answers, the daily board is real players only. If it can't be reached, the game falls back to sample players.
-- If the same Firebase project also serves another game, merge the rule sets before pasting, because pasting replaces the whole file.
+- The rules file also carries the Price Tag game's `rooms` block, because both games share one Firebase project and pasting rules replaces the whole file.
