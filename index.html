@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft Day</title>
-<meta name="claude:search" content="Draft Day, a party guessing game about what is biggest: most looked up, most followed, most streamed. Solo, you play a daily three-round draft against three bots, with one scout per round, and get a result to share. With friends and bots, you take turns drafting from a board of color-coded tiles, secretly name a captain, then watch an animated reveal and score race decide the winner. Clean look with bright color blocks.">
+<meta name="claude:search" content="Draft Day, a party guessing game about what is biggest: most looked up, most followed, most streamed. Solo, you play five blind-ranking boards a day: tiles arrive one at a time and you lock each into your top five before seeing the next, then the real numbers score your ladder and place you on the draft board against everyone else who played that day, where the best score is the number one overall pick. With friends and bots, you take turns drafting from a board of color-coded tiles, secretly name a captain, then watch an animated reveal and score race decide the winner. Clean look with bright color blocks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -197,6 +197,74 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .key .sqr.star{font-size:16px;line-height:16px}
 .linkbtn{border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;font-size:15px;min-height:44px}
 #dbody .panel .go{margin-top:16px}
+.dots{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
+.dots i{width:30px;height:10px;border-radius:99px;background:var(--line);transition:background .3s,transform .3s}
+.dots i.now{background:var(--ink);transform:scaleY(1.4)}
+.dots i.g1{background:var(--good)}.dots i.g2{background:var(--gold)}.dots i.g0{background:var(--mute)}.dots i.gx{background:var(--bad)}
+.bboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.bboard.armed .tile:not(:disabled){box-shadow:0 5px 0 var(--deep),0 0 0 4px var(--gold)}
+.bboard .tile{min-height:118px;overflow:hidden}
+.bboard .tile.rvl>*{position:relative;z-index:1}
+.bboard .tile.rvl{cursor:default;box-shadow:none;padding-top:40px;justify-content:flex-start}
+.bboard .tile.rvl.mine::after{content:"";position:absolute;inset:0;border:5px solid var(--ink);border-radius:16px;z-index:2;pointer-events:none}
+.bboard .tile .rk{position:absolute!important;top:8px;left:8px;min-width:34px;height:28px;padding:0 6px;border-radius:99px;background:var(--bg);font-weight:800;font-size:15px;display:grid;place-items:center;animation:pop .35s backwards}
+.bboard .tile .tv{font-size:19px}
+.bboard .tile .rivs{position:absolute!important;top:6px;right:6px;display:flex;gap:3px}
+.bboard .tile .rivs .av{width:28px;height:28px;font-size:12px;border:2px solid var(--bg);animation:pop .4s backwards}
+.bboard .tile .you{display:inline-block;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 9px;font-size:13px;font-weight:700;margin-top:2px}
+.clockbar.go10 i{animation:drain 10s linear forwards}
+.bturn{margin:14px 0 12px;min-height:74px}
+.bturn b{font-size:30px}
+.bturn b.hit{animation:pop .45s}
+.chip.locked{border-color:var(--pc)}
+.chip .lk{font-size:13px;color:var(--mute);font-weight:600;margin-left:2px}
+#bnext[data-off]{visibility:hidden}
+.ptkey{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:16px 0 0}
+.ptkey span{background:var(--soft);border-radius:99px;padding:3px 12px;font-size:15px;font-weight:600;color:var(--mute)}
+.ptkey b{color:var(--ink)}
+.sq7{display:flex;gap:6px;justify-content:center;margin:4px 0 14px}
+.sq7 div{flex:1;max-width:72px;text-align:center;font-size:14px;font-weight:700;color:var(--mute)}
+.sq7 i{display:block;height:34px;border-radius:9px;background:var(--line);margin-bottom:4px;animation:pop .4s backwards}
+.sq7 i.g1{background:var(--good)}.sq7 i.g2{background:var(--gold)}.sq7 i.gx{background:transparent;box-shadow:inset 0 0 0 2px var(--bad)}
+@media(max-width:520px){.bboard{grid-template-columns:repeat(2,minmax(0,1fr))}.bboard .tile{min-height:104px}.dots i{width:22px}}
+.rk5{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.cardbox{text-align:center;position:sticky;top:10px}
+.cardbox .cnt{display:block;color:var(--mute);font-weight:600;font-size:15px;margin-bottom:6px}
+.cardbox .tile{width:100%;min-height:150px;cursor:default;box-shadow:0 6px 0 var(--deep)}
+.cardbox .tile b{font-size:24px}
+.cardbox .tile.gone{visibility:hidden}
+.tally{min-height:150px;border-radius:16px;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tally b{font-size:52px;font-weight:800;line-height:1}
+.tally b.hit{animation:pop .45s}
+.tally small{color:var(--mute);font-weight:600;font-size:16px}
+.cardbox .scoutbtn{margin-top:16px;font-size:15px;padding:6px 14px}
+.nextup{margin:8px 0 0;font-size:16px;font-weight:600;min-height:24px}
+.ladder{display:grid;gap:8px}
+.slot{position:relative;overflow:hidden;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;border-radius:16px;padding:8px 12px;text-align:left;width:100%;border:0;font:inherit;color:inherit}
+.slot.empty{border:3px dashed var(--line);background:transparent;cursor:pointer;color:var(--mute);font-weight:600;font-size:17px;transition:background .12s,border-color .12s}
+.slot.empty:hover:not(:disabled){border-color:var(--ink);color:var(--ink);background:var(--soft)}
+.slot.empty:disabled{cursor:default}
+.slot.empty .pos{background:var(--soft)}
+.slot.filled{background:var(--tile)}
+.slot.land{animation:land .35s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes land{from{transform:scale(.94)}}
+.slot>*{position:relative;z-index:1}
+.slot .nm b{font-size:20px}
+.slot .res{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.slot .val{font-size:19px}
+.mk{font-size:14px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--bg);white-space:nowrap;animation:pop .35s backwards}
+.mk.ok{color:var(--good)}.mk.mid{color:light-dark(#8a5a00,#ffc53d)}.mk.no{color:var(--bad)}
+.meter{max-width:520px;margin:0 auto 14px}
+.meter .mt{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.meter .mt span{color:var(--mute);font-weight:600;font-size:16px}
+.meter .mt b{font-size:26px;font-weight:800}
+.meter .mt b.hit{animation:bump .5s}
+.mbar{height:14px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 4px}
+.mbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,oklch(.72 .15 230),oklch(.8 .16 85),oklch(.72 .19 25));background-size:520px 100%;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.mends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;font-weight:600}
+.tally b{font-size:40px}
+.stat{flex-wrap:wrap}
+@media(max-width:620px){.rk5{grid-template-columns:1fr;gap:12px}.cardbox{position:static}.cardbox .tile,.tally{min-height:92px}.slot{min-height:60px}}
 @media(max-width:520px){.order span{width:20px;height:20px;font-size:11px}.order span.now{width:30px;height:30px}.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:96px}.rv{grid-template-columns:40px minmax(0,1fr) auto 2.6em;gap:8px;padding:8px 10px}.rv .val{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -212,19 +280,31 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 
 <main id="main">
 <section id="daily">
+<div id="bland">
 <div class="q"><small id="dday"></small><h2 id="dcat"></h2><p id="dsub"></p></div>
-<div class="week steps" id="steps" aria-label="Today's rounds"></div>
 <div id="dbody"></div>
 <aside class="side">
 <h3>How to play</h3>
 <ol class="rules">
-<li>You and three bots take turns picking from 12 tiles. The biggest tile on the board is worth 12 points, the smallest 1.</li>
-<li>Once a round you can scout: tap two tiles to learn which one is bigger.</li>
-<li>After the draft, secretly name one pick your captain. It scores double.</li>
-<li>Three rounds, each about a different kind of number. Most points wins.</li>
+<li>Five tiles arrive one at a time. Lock each into a spot on your top 5, biggest at the top.</li>
+<li>You can't move a tile once it's placed, and you don't know what's coming next.</li>
+<li>A tile in the right spot scores 20. One spot off scores 10. Once a game you can peek at the next tile.</li>
+<li>Your points place you on the draft board against everyone else who played that day. The best score is the #1 overall pick.</li>
 </ol>
-<div class="stat"><div><b id="sstreak">0</b>day streak</div><div><b id="splayed">0</b>days played</div></div>
+<div class="stat"><div><b id="sstreak">0</b>day streak</div><div><b id="splayed">0</b>days played</div><div><b id="sbest">–</b>best pick</div></div>
 </aside>
+</div>
+<div id="bplay" hidden>
+<div class="meter"><div class="mt"><span>Your draft spot <span id="bof"></span></span><b id="bpick"></b></div><div class="mbar"><i id="bfill"></i></div><div class="mends"><span>Last pick</span><span>#1 overall pick</span></div></div>
+<div class="dots" id="bdots" aria-hidden="true"></div>
+<div class="cathead"><small id="brd"></small><h2 id="bq"></h2></div>
+<div class="rk5">
+<div class="cardbox"><small class="cnt" id="bcnt"></small><div id="bcard"></div><button class="scoutbtn" id="bpeek">Peek at the next tile</button><p class="nextup" id="bnextup"></p></div>
+<div class="ladder" id="bladder"></div>
+</div>
+<div class="turn bturn"><b id="bhead"></b><span id="bsub" aria-live="polite"></span></div>
+<div class="row center"><button class="go" id="bnext">Next board</button></div>
+</div>
 </section>
 
 <section id="group" hidden>
@@ -318,23 +398,87 @@ const nth=n=>["1st","2nd","3rd","4th","5th","6th"][n-1];
 const SOLO=[{name:"You",bot:null},{name:"",bot:"pat"},{name:"",bot:"hype"},{name:"",bot:"gus"}];
 const dseed=()=>"dd7"+dkey();
 function planFor(seed){const r=rng(hash(seed));const ss=shuffle(THEMES,r).slice(0,3).map(t=>t==="Mix"?null:pick(STATS.filter(x=>x.theme===t),r));return{ss,off:Math.floor(r()*4)}}
-const sq=g=>g===0?"ok":g<=2?"mid":"";
-function dland(){const key=dkey(),res=store.get("dres",null),done=!!res&&res.key===key,pg=store.get("dprog",null),mid=!done&&!!pg&&pg.key===key&&pg.round>0;
-const plan=planFor(dseed()),log=done?res.log:mid?pg.log:[];
-$("dday").textContent="Daily draft · "+new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
-$("steps").innerHTML=plan.ss.map((st,i)=>`<span class="${!done&&i===log.length?"today":""}"><b>Round ${i+1}${log[i]?" · "+nth(log[i].place):""}</b>${esc((st||WIKI).theme)}</span>`).join("");
-if(!done){$("dcat").textContent="Out-draft three bots";
-$("dsub").textContent="Three rounds, each about a different kind of number. Everyone gets the same boards today.";
-$("dbody").innerHTML=`<div class="panel"><h3>Today's numbers</h3><ol class="rules">${plan.ss.map(st=>`<li>${esc((st||WIKI).title)}</li>`).join("")}</ol><h3 style="margin-top:16px">Your opponents</h3><div class="plist" style="margin-bottom:0">${SOLO.slice(1).map((p,i)=>`<div class="pl"><span class="av" style="background:${COLORS[i+1]}">${esc(bot(p.bot).name[0])}</span><div><b>${esc(bot(p.bot).name)}</b><small>${esc(bot(p.bot).blurb)}</small></div></div>`).join("")}</div><button class="go full" id="dgo">${mid?`Continue with round ${pg.round+1}`:"Start today's draft"}</button></div>`;
-$("dgo").onclick=()=>begin("daily");return}
-const me=res.scores[0],place=res.place,top=res.scores.slice().sort((a,b)=>b.score-a.score),max=Math.max(1,top[0].score);
-$("dcat").textContent=place===1?"You won today's draft":`You finished ${nth(place)} of 4`;
-$("dsub").textContent=`${me.score} points`+(place===1?"":` · ${top[0].name} won with ${top[0].score}`);
-const share=`Draft Day ${key}\n${nth(place)} of 4 · ${me.score} points\n${res.log.map(l=>l.grades.map(g=>g===0?"🟩":g<=2?"🟨":"⬜").join("")+(l.cap?"⭐":"")+" "+l.theme).join("\n")}`;
-$("dbody").innerHTML=`<div class="scorebar race" style="margin-bottom:18px">${top.map(p=>`<div class="rc"><span class="av" style="background:${p.color}">${esc(p.name[0])}</span><b>${esc(p.name)}</b><span><i style="background:${p.color};width:${Math.max(2,p.score/max*100)}%"></i></span><span class="num">${p.score}</span></div>`).join("")}</div>${res.log.map(l=>`<div class="rr"><div><b>${esc(l.theme)} · ${nth(l.place)}</b><small>${esc(l.title)} · ${l.pts} points</small></div><div>${l.grades.map(g=>`<i class="sqr ${sq(g)}"></i>`).join("")}${l.cap?`<i class="sqr star">★</i>`:""}</div></div>`).join("")}<p class="key"><i class="sqr ok"></i>took the best tile left<i class="sqr mid"></i>took a top-three tile<i class="sqr star">★</i>right captain</p><div class="share" id="dshare">${esc(share)}</div><div class="row" style="margin-top:16px"><button class="go" id="dcopy">Copy result</button><button class="go ghost" id="dfree">Practice draft</button></div><p class="note" style="text-align:left;margin:14px 0 0">A new draft unlocks at midnight.</p>`;
-$("dcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("dshare").textContent);$("dcopy").textContent="Copied"}catch{$("dcopy").textContent="Copy blocked here"}};
-$("dfree").onclick=()=>begin("practice")}
-function stats(){const st=store.get("stats",{streak:0,played:0});$("sstreak").textContent=st.streak;$("splayed").textContent=st.played}
+const NB=5,MAXP=NB*100,NS=40;
+const score1=(s,t)=>s===t?20:Math.abs(s-t)===1?10:0;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const CLOUD={db:null,uid:null,real:[]};
+let FIELD={seed:"",sample:[]},showing=null;
+function sampleField(seed,boards){if(FIELD.seed===seed)return;const r=rng(hash("field"+seed));FIELD={seed,sample:Array.from({length:NS},()=>{const nz=.12+1.5*r()**1.4,cum=[];boards.reduce((tot,bd)=>{const sl=Array(5).fill(null);bd.items.forEach((it,k)=>{const e=it.v*Math.exp(nz*gauss(r)),p=bd.pool.filter(v=>v>e).length/bd.pool.length;let s=Math.min(4,Math.floor(p*5));
+if(sl[s]!=null){let best=-1,d0=9;sl.forEach((x,j)=>{if(x==null){const d=Math.abs(j-s)+r()*.1;if(d<d0){d0=d;best=j}}});s=best}sl[s]=k});tot+=sl.reduce((a,k,s)=>a+score1(s,bd.truth[k]),0);cum.push(tot);return tot},0);return cum})}}
+const others=daily=>daily?FIELD.sample.concat(CLOUD.real):FIELD.sample;
+const rankAt=(pts,n,daily)=>n<1?null:1+others(daily).filter(c=>c[n-1]>pts).length;
+const rankOf=(pts,daily)=>rankAt(pts,NB,daily);
+const fieldN=daily=>others(daily).length+1;
+async function cloudLoad(){if(!CLOUD.db)return;try{const snap=await CLOUD.db.collection("scores").where("day","==",dkey()).get();CLOUD.real=snap.docs.filter(d=>d.id!==CLOUD.uid).map(d=>{const x=d.data()||{},pts=Math.round(+x.pts),c=x.cum;if(!(pts>=0&&pts<=MAXP))return null;return Array.isArray(c)&&c.length===NB&&c.every((v,i)=>typeof v==="number"&&v>=0&&v<=MAXP&&(!i||v>=c[i-1]))&&c[NB-1]===pts?c.slice():Array.from({length:NB},(_,i)=>Math.round(pts*(i+1)/NB))}).filter(Boolean);if(B&&B.live)bmeter(null);else if(mode==="daily"&&!showing)dland()}catch(e){}}
+async function cloudInit(){try{const ok=()=>window.claude&&typeof window.claude.use==="function";for(let i=0;i<20&&!ok();i++)await new Promise(r=>setTimeout(r,500));if(!ok())return;const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db)return;CLOUD.db=db;CLOUD.uid=user?await user.id():null;await cloudLoad();const mine=store.get("rres3",null);if(mine&&mine.key===dkey())cloudSave(mine)}catch(e){}}
+async function cloudSave(res){if(!CLOUD.db||!CLOUD.uid)return;try{let t=0;await CLOUD.db.doc("scores/"+CLOUD.uid).set({day:res.key,pts:res.pts,cum:res.log.map(l=>t+=l.pts),at:Date.now()})}catch(e){}}
+let B=null,bT=[];
+const bclear=()=>{bT.forEach(clearTimeout);bT=[]};
+const later=(f,ms)=>bT.push(setTimeout(f,RM?Math.min(ms,80):ms));
+function makeBoards(seed){const r=rng(hash(seed));return shuffle([...STATS,null],r).slice(0,NB).map(st=>{let its;
+for(let t=0;t<30;t++){its=st?shuffle(st.items,r).slice(0,5):mash(r,5);const s=its.slice().sort((a,b)=>b.v-a.v);if(s.every((x,i)=>!i||s[i-1].v>=x.v*(st?1.02:1.1)))break}
+const m=st||WIKI,rank=its.map((_,k)=>k).sort((a,b)=>its[b].v-its[a].v),truth=its.map((_,k)=>rank.indexOf(k));
+return{theme:m.theme,title:m.title,q:m.q,pre:m.pre,items:its,truth,pool:(st?st.items:POOL.flat()).map(x=>x.v)}})}
+function bstart(daily){bclear();fast=false;showing=null;const key=dkey(),seed=daily?"rk1"+key:"p"+Math.random();B={key,daily,seed,live:true,i:0,log:[],pts:0,peekUsed:false,peek:false,phase:"",boards:makeBoards(seed)};sampleField(seed,B.boards);
+if(daily){const pg=store.get("rprog3",null);if(pg&&pg.key===key&&pg.i<NB){B.i=pg.i;B.log=pg.log;B.pts=pg.pts;B.peekUsed=pg.peekUsed}cloudLoad()}
+$("bland").hidden=true;$("bplay").hidden=false;bmeter(null);bboard()}
+function bmeter(from){const el=$("bpick"),N=fieldN(B.daily),to=rankAt(B.pts,B.log.length,B.daily);$("bof").textContent=`of ${N} players`;$("bfill").style.width=(to==null?0:N>1?(N-to)/(N-1)*100:100)+"%";
+if(to==null){el.textContent="–";return to}if(from==null||from===to||RM){el.textContent="#"+to;if(from!==to)el.className="hit";return to}
+el.className="";const n=to-from,t0=performance.now(),ms=Math.min(900,90*Math.abs(n)+200);const f=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent="#"+(from+Math.round(n*p));if(p<1)requestAnimationFrame(f);else el.className="hit"};requestAnimationFrame(f);return to}
+function bdots(){$("bdots").innerHTML=B.boards.map((_,j)=>{const l=B.log[j];return `<i class="${l?(l.pts>=80?"g1":l.pts>=40?"g2":"g0"):j===B.i?"now":""}"></i>`}).join("")}
+function bboard(){const bd=B.boards[B.i];B.phase="place";B.slots=Array(5).fill(null);B.c=0;B.peek=false;bdots();
+$("brd").textContent=`${B.daily?"Daily":"Practice"} · Board ${B.i+1} of ${NB} · ${bd.title}`;$("bq").textContent=bd.q;
+$("bnext").dataset.off="1";bladder();bcard()}
+function bcard(){const bd=B.boards[B.i],it=bd.items[B.c],last=B.c===4,pb=$("bpeek");
+$("bcnt").textContent=`Tile ${B.c+1} of 5`;
+$("bcard").innerHTML=`<div class="tile hue deal" style="--h:${it.h};--i:0"><b>${esc(it.n)}</b><small>${esc(it.k)}</small></div>`;
+pb.hidden=last;pb.disabled=B.peekUsed;pb.textContent=B.peekUsed?"Peek used":"Peek at the next tile";
+$("bnextup").textContent=B.peek&&!last?`Next up: ${bd.items[B.c+1].n}`:"";
+$("bhead").className="";$("bhead").textContent=last?"Last one":"Where does it go?";
+$("bsub").textContent=last?"It drops into the open spot.":B.c===0?"Lock it into a spot. You can't move it later.":"Tap an open spot.";
+if(last)later(()=>bplace(B.slots.indexOf(null)),650)}
+function bladder(land){const bd=B.boards[B.i];$("bladder").innerHTML=B.slots.map((k,s)=>k==null?`<button class="slot empty" data-s="${s}" ${B.phase==="place"&&B.c<4?"":"disabled"}><span class="pos">${s+1}</span><span>${s===0?"Biggest":s===4?"Smallest":""}</span><span>Place here</span></button>`:`<div class="slot filled hue ${land===s?"land":""}" data-s="${s}" style="--h:${bd.items[k].h}"><span class="pos">${s+1}</span><div class="nm"><b>${esc(bd.items[k].n)}</b><small>${esc(bd.items[k].k)}</small></div><div class="res"></div></div>`).join("")}
+$("bladder").addEventListener("click",e=>{const b=e.target.closest(".slot.empty");if(b&&!b.disabled&&B&&B.phase==="place"&&B.c<4)bplace(+b.dataset.s)});
+$("bpeek").onclick=()=>{if(!B||B.phase!=="place"||B.peekUsed||B.c>=4)return;B.peekUsed=true;B.peek=true;const bd=B.boards[B.i],pb=$("bpeek");pb.disabled=true;pb.textContent="Peek used";$("bnextup").textContent=`Next up: ${bd.items[B.c+1].n}`};
+function bplace(s){if(!B||B.phase!=="place"||B.slots[s]!=null)return;bclear();const bd=B.boards[B.i],k=B.c,ct=$("bcard").firstElementChild,from=ct?.getBoundingClientRect();
+B.slots[s]=k;B.c++;B.peek=false;bladder(s);if(ct)ct.classList.add("gone");
+const to=$("bladder").querySelector(`[data-s="${s}"]`).getBoundingClientRect();
+if(from&&!RM){const f=document.createElement("div");f.className="flyer hue";f.style.cssText=`--h:${bd.items[k].h};left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`;f.textContent=bd.items[k].n;document.body.append(f);
+f.animate([{transform:"none",opacity:1},{transform:`translate(${to.left+to.width/2-from.left-from.width/2}px,${to.top+to.height/2-from.top-from.height/2}px) scale(${Math.min(1.6,to.width/from.width)},${to.height/from.height})`,opacity:.2}],{duration:300,easing:"cubic-bezier(.5,0,.2,1)"}).onfinish=()=>f.remove()}
+if(B.c>=5){B.phase="wait";$("bcnt").textContent="";$("bpeek").hidden=true;$("bnextup").textContent="";$("bhead").textContent="Locked in";$("bsub").textContent="Here come the real numbers.";later(breveal,650)}else bcard()}
+function breveal(){B.phase="reveal";const bd=B.boards[B.i],max=Math.max(...bd.items.map(x=>x.v)),marks=B.slots.map((k,s)=>score1(s,bd.truth[k])),pts=marks.reduce((a,b)=>a+b,0),r0=rankAt(B.pts,B.log.length,B.daily);
+B.pts+=pts;B.log.push({marks,pts,theme:bd.theme});
+const last=B.i===NB-1;if(B.daily){if(last)bfinish();else store.set("rprog3",{key:B.key,i:B.i+1,log:B.log,pts:B.pts,peekUsed:B.peekUsed})}
+$("bcard").innerHTML=`<div class="tally"><b id="btally">?</b><small>points this board</small></div>`;
+B.slots.forEach((k,s)=>later(()=>{const row=$("bladder").querySelector(`[data-s="${s}"]`),it=bd.items[k],t=bd.truth[k],m=marks[s];
+row.insertAdjacentHTML("afterbegin",`<i class="fill" data-w="${it.v/max*100}"></i>`);
+row.querySelector(".res").innerHTML=`<span class="val num"></span><span class="mk ${m===20?"ok":m===10?"mid":"no"}">${m===20?"✓ Right spot":`Really #${t+1}`}${m?` · +${m}`:""}</span>`;
+countUp(row.querySelector(".val"),it.v,bd.pre,500);growFills(row)},s*330));
+later(()=>{bdots();const r1=bmeter(r0),ex=marks.filter(m=>m===20).length,near=marks.filter(m=>m===10).length,h=$("bhead"),ty=$("btally");ty.textContent=`+${pts}`;ty.className="hit";
+h.textContent=ex===5?"A perfect ladder":`${ex} in the right spot`;h.className="hit";
+$("bsub").textContent=(ex===5?"Every tile exactly where it belongs. ":near?`${near} more ${near===1?"was":"were"} one spot off. `:"")+(r0==null?`You are on the board at #${r1}.`:r1<r0?`You passed ${plural(r0-r1,"player")}.`:r1>r0?`You dropped ${plural(r1-r0,"spot")}.`:"You held your spot.");
+if(ex===5)confetti(["#e0453a","#ffc53d","#8fd3ff"]);
+const nx=$("bnext");nx.textContent=last?"See where I went":"Next board";delete nx.dataset.off;nx.focus({preventScroll:true})},5*330+350)}
+$("bnext").onclick=()=>{if(!B||B.phase!=="reveal"||$("bnext").dataset.off)return;if(B.i>=NB-1)return bend();B.i++;bboard()};
+const bresult=()=>({key:B.key,seed:B.seed,pts:B.pts,log:B.log});
+function bfinish(){store.set("rres3",bresult());cloudSave(bresult());const st=store.get("stats",{streak:0,played:0,last:null}),n=rankOf(B.pts,true);if(st.last!==B.key){const y=new Date();y.setDate(y.getDate()-1);st.played++;st.streak=st.last===dkey(y)?st.streak+1:1;st.last=B.key}if(!st.best2||n<st.best2)st.best2=n;store.set("stats",st);stats()}
+function bend(){bclear();const res=bresult(),daily=B.daily;B.live=false;B.phase="";dland(daily?null:res);if(rankOf(res.pts,daily)<=3)confetti(["#e0453a","#ffc53d","#8fd3ff"])}
+function dland(practice){if(B&&B.live)return;const key=dkey(),saved=store.get("rres3",null),res=practice||(saved&&saved.key===key?saved:null),pg=store.get("rprog3",null),mid=!res&&!!pg&&pg.key===key&&pg.i>0;showing=practice||null;
+$("bplay").hidden=true;$("bland").hidden=false;
+$("dday").textContent=(practice?"Practice game":"Daily")+" · "+new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+if(!res){$("dcat").textContent="Rank them blind";
+$("dsub").textContent="Five tiles arrive one at a time. Lock each into your top 5 before you see the next. No take-backs.";
+$("dbody").innerHTML=`<button class="go full" id="dgo">${mid?`Continue at board ${pg.i+1}`:"Start today's game"}</button><div class="ptkey"><span>Right spot <b>20</b></span><span>One spot off <b>10</b></span><span>Best score today <b>#1 overall pick</b></span></div>${CLOUD.db&&CLOUD.uid?`<p class="note" style="margin:14px 0 0">Your score joins the shared draft board for today, without your name.</p>`:""}`;
+$("dgo").onclick=()=>bstart(true);return}
+sampleField(res.seed,makeBoards(res.seed));const daily=!practice,n=rankOf(res.pts,daily),N=fieldN(daily),real=daily?CLOUD.real.length+1:0;
+$("dcat").textContent=`You went #${n} overall`;
+$("dsub").textContent=`Out of ${N} players ${daily?"so far today":"in this practice game"} · ${res.pts} of ${MAXP} points`;
+const share=`Draft Day ${res.key}\n#${n} overall pick of ${N} · ${res.pts}/${MAXP}\n${res.log.map(l=>l.marks.map(m=>m===20?"🟩":m===10?"🟨":"⬜").join("")).join("\n")}`;
+$("dbody").innerHTML=`<div class="meter" style="margin-bottom:6px"><div class="mbar"><i style="width:${N>1?(N-n)/(N-1)*100:100}%"></i></div><div class="mends"><span>Last pick</span><span>#1 overall pick</span></div></div><p class="note" style="margin:0 0 16px">${daily?`The board for today has ${plural(real,"real player")} and ${NS} sample players. `:`This board is ${NS} sample players. `}Sample players are test data for this prototype.</p>${res.log.map(l=>`<div class="rr"><div><b>${esc(l.theme)}</b><small>${l.pts} points</small></div><div>${l.marks.map(m=>`<i class="sqr ${m===20?"ok":m===10?"mid":""}"></i>`).join("")}</div></div>`).join("")}<p class="key"><i class="sqr ok"></i>right spot, 20<i class="sqr mid"></i>one spot off, 10<i class="sqr"></i>miss</p>${practice?"":`<div class="share" id="dshare">${esc(share)}</div>`}<div class="row" style="margin-top:16px">${practice?"":`<button class="go" id="dcopy">Copy result</button>`}<button class="go ${practice?"":"ghost"}" id="dfree">${practice?"Play another":"Play a practice game"}</button>${practice?`<button class="go ghost" id="dback">Back to today</button>`:""}</div>${practice?"":`<p class="note" style="text-align:left;margin:14px 0 0">Your pick can change as more people play today. A new game unlocks at midnight.</p>`}`;
+const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+on("dcopy",async()=>{try{await navigator.clipboard.writeText($("dshare").textContent);$("dcopy").textContent="Copied"}catch{$("dcopy").textContent="Copy blocked here"}});
+on("dfree",()=>bstart(false));on("dback",()=>dland())}
+function stats(){const st=store.get("stats",{streak:0,played:0});$("sstreak").textContent=st.streak;$("splayed").textContent=st.played;const sb=$("sbest");if(sb)sb.textContent=st.best2?"#"+st.best2:"–"}
 
 /* ===== Friends ===== */
 const COLORS=["#e0453a","#0c8f8a","#7257d6","#d07a00","#2f6fde","#2f9247"];
@@ -443,7 +587,7 @@ confetti([top.color,"#ffc53d","#8fd3ff"]);
 const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
 on("again",()=>begin(G.kind));on("tosetup",()=>{G.on=false;renderSetup();show("group")});on("tores",()=>{G.on=false;show("daily")})}
 
-const boot=d=>{stats();renderSetup();show(d&&d.mode==="group"?"group":"daily")};
+const boot=d=>{stats();renderSetup();show(d&&d.mode==="group"?"group":"daily");cloudInit()};
 window.claude?.hot?.snapshot?.(()=>({mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

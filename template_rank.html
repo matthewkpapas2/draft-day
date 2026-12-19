@@ -468,7 +468,7 @@ $("bplay").hidden=true;$("bland").hidden=false;
 $("dday").textContent=(practice?"Practice game":"Daily")+" · "+new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
 if(!res){$("dcat").textContent="Rank them blind";
 $("dsub").textContent="Five tiles arrive one at a time. Lock each into your top 5 before you see the next. No take-backs.";
-$("dbody").innerHTML=`<button class="go full" id="dgo">${mid?`Continue at board ${pg.i+1}`:"Start today's game"}</button><div class="ptkey"><span>Right spot <b>20</b></span><span>One spot off <b>10</b></span><span>Best score today <b>#1 overall pick</b></span></div><p class="note" style="margin:14px 0 0">Your score joins the shared draft board for today, without your name.</p>`;
+$("dbody").innerHTML=`<button class="go full" id="dgo">${mid?`Continue at board ${pg.i+1}`:"Start today's game"}</button><div class="ptkey"><span>Right spot <b>20</b></span><span>One spot off <b>10</b></span><span>Best score today <b>#1 overall pick</b></span></div>${CLOUD.db&&CLOUD.uid?`<p class="note" style="margin:14px 0 0">Your score joins the shared draft board for today, without your name.</p>`:""}`;
 $("dgo").onclick=()=>bstart(true);return}
 sampleField(res.seed,makeBoards(res.seed));const daily=!practice,n=rankOf(res.pts,daily),N=fieldN(daily),real=daily?CLOUD.real.length+1:0;
 $("dcat").textContent=`You went #${n} overall`;
