@@ -13,7 +13,7 @@ A browser party game about what is biggest: most followed, most streamed, most l
 
 - `v7-daily-draft`: the daily is a three-round draft against three bots with one scout per round. Friends mode is a turn-based draft on one laptop. Saved as the branch `v7-daily-draft`.
 - Fast version (branch `blitz`): the daily is seven boards of ten seconds each. You and three rivals pick in secret at the same moment, and shared picks split their points.
-- Blind ranking (branch `blind-rank`): five boards a day. Tiles arrive one at a time and you lock each into your top five before seeing the next. Right spot scores 20, one spot off scores 10, and you get one peek per game.
+- Blind ranking (branch `blind-rank`): five boards a day. Tiles arrive one at a time and you lock each into your top five before seeing the next. Right spot scores 20, one spot off scores 10, and you get one peek per game. No bots. Your points place you on the day's draft board against everyone else who played: the best score is the #1 overall pick. Scores are kept in the Claude artifact's shared database (`scores/<user id>` with the day, points and running totals); 40 seeded sample players fill the board in the prototype.
 
 ## Data
 
