@@ -409,7 +409,7 @@ const dseed=()=>"dd7"+dkey();
 function planFor(seed){const r=rng(hash(seed));const ss=shuffle(THEMES,r).slice(0,3).map(t=>t==="Mix"?null:pick(STATS.filter(x=>x.theme===t),r));return{ss,off:Math.floor(r()*4)}}
 const NB=5,MAXP=NB*100,NS=40,SITE="https://matthewkpapas2.github.io/draft-day/";
 /* Shared draft board. Paste the Firebase Realtime Database address here (it is public by design; database.rules.json controls access). Empty = sample players only. */
-const FB_URL="";
+const FB_URL="https://draftday-d6aa2-default-rtdb.firebaseio.com";
 const score1=(s,t)=>s===t?20:Math.abs(s-t)===1?10:0;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const CLOUD={db:null,uid:null,real:[],fb:false,live:false};
