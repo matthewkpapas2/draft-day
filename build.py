@@ -7,5 +7,7 @@ cats=[]
 for c,v in d.items():
     items=[[re.sub(r' \([^)]*\)$','',REN.get(t,t)),n] for t,e,n in v['items'] if n and n>50000 and t not in DROP]
     if len(items)>=12: cats.append({"name":c,"kind":KIND[c][0],"hue":KIND[c][1],"items":items})
-s=open('template.html').read().replace('__DATA__',json.dumps(cats,ensure_ascii=False).replace('<','\\u003c'))
-open('index.html','w').write(s); print(len(cats),'categories',sum(len(c['items']) for c in cats),'items')
+import sys
+T=sys.argv[1] if len(sys.argv)>1 else 'template.html'; O=sys.argv[2] if len(sys.argv)>2 else 'index.html'
+s=open(T).read().replace('__DATA__',json.dumps(cats,ensure_ascii=False).replace('<','\\u003c'))
+open(O,'w').write(s); print(len(cats),'categories',sum(len(c['items']) for c in cats),'items')
