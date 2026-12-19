@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draft Day</title>
+<meta name="claude:search" content="Draft Day, a party guessing game about what people look up most. Solo, you put five things in order by how often they were looked up on Wikipedia in 2025, with three tries and a shareable grid. In the draft room, friends and bots snake-draft items from a category, secretly name a captain, then watch a live reveal decide who wins. Styled like a sports draft night broadcast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#d7263d,#e0384f);--bg:light-dark(#f3ead8,#1b1512);--card:light-dark(#fffdf7,#2a211c);--ink:light-dark(#1a1410,#f3ead8);--mute:light-dark(#5e5248,#c2b6aa);--line:light-dark(#1a1410,#f3ead8);--teal:light-dark(#007f7d,#3fd0c9);--good:light-dark(#11804a,#4fd38a);--bad:light-dark(#c0271e,#ff8a80);--gold:#f2b705;--sun1:light-dark(#ffd59a,#4a3426);--sun2:light-dark(#ffe8c4,#3a2a20);--dot:light-dark(rgba(26,20,16,.09),rgba(243,234,216,.06))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg) radial-gradient(var(--dot) 1.2px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+.top{background:#d7263d repeating-linear-gradient(-45deg,transparent 0 22px,rgba(255,255,255,.06) 22px 44px);color:#fff;padding:14px max(4vw,16px) 0;border-bottom:4px solid #1a1410}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top h1{font-size:clamp(44px,7vw,68px);text-shadow:4px 4px 0 #1a1410}
+.live{background:#fff;color:#d7263d;font:800 13px Inter,sans-serif;border-radius:6px;padding:3px 8px;display:flex;gap:6px;align-items:center;border:2px solid #1a1410}
+.live i{width:8px;height:8px;border-radius:50%;background:#d7263d;animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.top p{margin:0 0 12px;max-width:62ch;font-size:16px}
+.tabs{display:flex;gap:8px}
+.tabs button{font-weight:800;border:3px solid #1a1410;border-bottom:0;padding:10px 18px;min-height:46px;border-radius:12px 12px 0 0;background:#a51b2e;color:#fff;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.ticker{background:#1a1410;color:#f3ead8;overflow:hidden;white-space:nowrap;font-size:15px;font-weight:600;padding:7px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:tick 80s linear infinite}
+.ticker b{color:var(--gold);margin:0 6px 0 28px}
+@keyframes tick{to{transform:translateX(-100%)}}
+main{padding:22px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
+.box{background:var(--card);border:3px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--line)}
+.q{margin-bottom:18px}
+.q small{display:inline-block;background:var(--ink);color:var(--bg);font-weight:800;font-size:14px;border-radius:6px;padding:2px 10px;margin-bottom:8px}
+.q h2{font-size:clamp(34px,5.5vw,56px)}
+.q p{font-size:clamp(18px,2.2vw,21px);margin:6px 0 0;font-weight:600;max-width:60ch}
+.q p b{background:var(--gold);color:#1a1410;padding:0 4px;border-radius:4px}
+.host{display:flex;gap:12px;align-items:center;padding:12px 16px;margin-bottom:18px}
+.mic{flex:none;width:46px;height:46px;border-radius:50%;background:var(--red);border:3px solid var(--line);display:grid;place-items:center}
+.host b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;display:block;line-height:1.1}
+.host span{display:block;font-size:17px}
+.go{font-weight:800;font-size:18px;background:var(--ink);color:var(--bg);border:3px solid var(--line);border-radius:12px;padding:12px 22px;min-height:50px;cursor:pointer;box-shadow:4px 4px 0 var(--line);transition:transform .1s,box-shadow .1s}
+.go:active:not(:disabled){transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.go.red{background:var(--red);color:#fff}
+.go.ghost{background:var(--card);color:var(--ink)}
+.go:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.note{color:var(--mute);font-size:14px;margin-top:16px}
+.note a{color:inherit}
+[hidden]{display:none!important}
+.emo{font-size:40px;line-height:1;text-align:center}
+.sun{display:grid;place-items:center;border-radius:50%;background:repeating-conic-gradient(var(--sun1) 0 12deg,var(--sun2) 12deg 24deg);border:3px solid var(--line)}
+
+/* daily */
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.rank{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px}
+.rank li{display:grid;grid-template-columns:44px 62px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px}
+.rank .pos{font-family:Anton,sans-serif;font-size:34px;text-align:center;color:var(--red)}
+.rank .sun{width:58px;height:58px}.rank .emo{font-size:32px}
+.rank .t{font-weight:800;font-size:clamp(19px,2.4vw,23px);line-height:1.15}
+.rank .s{font-size:15px;font-weight:700}
+.arrows{display:flex;gap:8px}
+.arrows button{width:48px;height:48px;border-radius:10px;border:3px solid var(--line);background:var(--bg);font-size:18px;cursor:pointer}
+.arrows button:disabled{opacity:.25}
+.rank li.ok{background:color-mix(in srgb,var(--good) 16%,var(--card))}
+.rank li.ok .s{color:var(--good)}.rank li.up .s,.rank li.down .s{color:var(--bad)}
+.tries{display:flex;gap:6px;margin-left:auto;align-items:center;font-weight:800;font-size:14px}
+.tries i{width:18px;height:18px;border-radius:50%;background:var(--red);border:2px solid var(--line)}
+.tries i.used{background:transparent}
+.side{padding:18px}
+.side h3{font-size:28px;margin-bottom:6px}
+.share{background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;white-space:pre-line;font-size:18px;line-height:1.35}
+.bars{display:grid;gap:10px;margin:14px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5em;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.bar i{display:block;height:24px;border-radius:6px;background:var(--red);border:2px solid var(--line);transition:width 1s}
+.bar .num{text-align:right}
+.num{font-weight:800;font-variant-numeric:tabular-nums}
+.stat{display:flex;gap:22px;margin:10px 0 4px}
+.stat div{font-size:14px;color:var(--mute)}
+.stat b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:34px;color:var(--ink);line-height:1}
+
+/* group */
+.setup{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+@media(max-width:820px){.setup{grid-template-columns:minmax(0,1fr)}}
+.panel{padding:18px}
+.panel h3{font-size:28px;margin-bottom:12px}
+.plist{display:grid;gap:8px;margin-bottom:14px}
+.pl{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:6px 8px}
+.pl input{font:16px Inter,sans-serif;border:2px solid var(--line);border-radius:8px;padding:8px;background:var(--card);color:var(--ink);width:100%}
+.pl small{color:var(--mute);display:block;font-size:14px}
+.x{width:44px;height:44px;border:0;background:transparent;font-size:20px;cursor:pointer;color:var(--mute)}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;border:2px solid var(--line)}
+.bots{display:flex;flex-wrap:wrap;gap:8px}
+.botbtn{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:700}
+.rules{margin:0;padding-left:22px}.rules li{margin-bottom:8px}
+.code{background:var(--red);color:#fff;border:3px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.code span{font-family:Anton,sans-serif;font-size:46px;letter-spacing:.08em;display:block;line-height:1;text-shadow:3px 3px 0 #1a1410}
+.scorebar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.chip{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:999px;padding:3px 14px 3px 3px;font-weight:800}
+.chip .av{width:32px;height:32px;font-size:13px}
+.chip.turn{background:var(--gold);color:#1a1410;transform:translateY(-2px);box-shadow:3px 3px 0 var(--line)}
+.chip em{font-style:normal;font-weight:700;font-size:15px;opacity:.75}
+.clock{font-family:Anton,sans-serif;font-size:40px;min-width:2.2em;text-align:center;color:var(--red);margin-left:auto}
+.cathead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.cathead h2{font-size:clamp(32px,5vw,52px)}
+.cathead .rd{background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-weight:800;font-size:15px}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.tile{position:relative;background:var(--card);border:3px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--line);padding:0 0 12px;min-height:190px;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;transition:transform .15s}
+.tile .band{align-self:stretch;background:var(--red);color:#fff;font-weight:800;font-size:13px;padding:3px 8px;border-bottom:3px solid var(--line);text-align:left}
+.tile .sun{width:84px;height:84px;margin-top:4px}
+.tile .emo{font-size:46px}
+.tile b{font-size:clamp(17px,2vw,19px);line-height:1.15;padding:0 8px}
+.tile:hover:not(:disabled){transform:translateY(-4px) rotate(-1.5deg)}
+.tile:disabled{cursor:default}
+.tile:disabled:not(.taken){opacity:.85}
+.tile.taken .sun,.tile.taken b{opacity:.35}
+.stamp{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);border:4px solid currentColor;border-radius:8px;padding:2px 10px 4px;font:400 22px/1.05 Anton,Impact,sans-serif;background:color-mix(in srgb,var(--card) 82%,transparent);white-space:nowrap}
+.stamp.new{animation:slam .35s cubic-bezier(.3,1.6,.5,1)}
+.stamp small{display:block;font:800 12px Inter,sans-serif}
+@keyframes slam{from{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}}
+.feed{font-weight:800;font-size:19px;min-height:30px;margin:4px 0 14px}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
+.team{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px 12px;border-top-width:10px}
+.team h3{font-size:22px;display:flex;justify-content:space-between;gap:8px}
+.team ol{margin:6px 0 0;padding-left:22px;font-size:16px}
+.team li.cap::after{content:" ★ captain";color:var(--gold);font-weight:800}
+.cover{background:var(--red);color:#fff;border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:18px;padding:34px 20px;text-align:center}
+.cover h2{font-size:clamp(34px,6vw,60px);text-shadow:3px 3px 0 #1a1410;margin-bottom:8px}
+.cover p{font-size:19px}
+.cover .go{background:#fff;color:#d7263d}
+.reveal{display:grid;gap:10px}
+.rv{display:grid;grid-template-columns:52px 56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px 14px;animation:pop .4s}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}}
+.rv .pos{font-family:Anton,sans-serif;font-size:30px;text-align:center}
+.rv .sun{width:52px;height:52px}.rv .emo{font-size:28px}
+.rv b{font-size:19px}
+.rv .big{font-family:Anton,sans-serif;font-size:24px;margin-left:6px}
+.rv .pts{font-family:Anton,sans-serif;font-size:30px;text-align:right}
+.rv .who{font-size:15px;font-weight:800}
+.rv.dud{opacity:.55}
+.rv.top3{box-shadow:5px 5px 0 var(--gold)}
+.bonus{display:inline-block;background:var(--gold);color:#1a1410;border:2px solid #1a1410;border-radius:6px;padding:0 6px;font-size:13px;font-weight:800;margin-left:6px}
+.podium{display:grid;gap:12px;margin:16px 0}
+.podium .bar{font-size:20px;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em}
+.podium .bar i{height:36px}
+.why{background:#1a1410;color:#f3ead8;padding:36px max(4vw,16px);border-top:4px solid var(--red)}
+.why .in{max-width:1240px;margin:0 auto}
+.why h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.why ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.why li{border-top:4px solid var(--gold);padding-top:10px}
+.why li b{display:block;font-size:19px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand"><h1>Draft Day</h1><span class="live"><i></i>LIVE</span></div>
+<p>A fantasy draft for anything on the internet. Guess what people look up most, then draft it before your friends do.</p>
+<div class="tabs" role="tablist">
+<button id="tab-daily" role="tab" aria-selected="true">Daily board</button>
+<button id="tab-group" role="tab" aria-selected="false">Draft room</button>
+</div>
+</header>
+<div class="ticker" aria-hidden="true"><span id="ticker"></span></div>
+
+<main>
+<section id="daily">
+<div class="q"><small id="dday">Daily board</small><h2 id="dcat"></h2><p>Rank these by how many times people looked them up on Wikipedia in 2025. <b>Most on top.</b></p></div>
+<div class="host box"><div class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></div>
+<div><b id="dtitle">Three tries</b><span id="dhost">Use the arrows to move things up or down, then lock it in.</span></div>
+<div class="tries" id="dtries" aria-label="Tries left"></div></div>
+<div class="dgrid">
+<div>
+<ol class="rank" id="dlist"></ol>
+<div class="row"><button class="go red" id="dlock">Lock it in</button><button class="go ghost" id="dfree" hidden>Play a bonus board</button></div>
+</div>
+<aside class="side box" id="dside">
+<h3>How it works</h3>
+<p style="margin:0">Five real things, one real number behind each. After every try, <b>green</b> means the spot is right, and a red arrow tells you which way to move it.</p>
+<div class="stat"><div><b id="sstreak">0</b>day streak</div><div><b id="splayed">0</b>boards played</div></div>
+</aside>
+</div>
+</section>
+
+<section id="group" hidden>
+<div id="gsetup">
+<div class="host box"><div class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></div>
+<div><b>Welcome to the draft room</b><span>Three rounds, three categories, about five minutes. Add friends sharing this laptop, fill seats with bots, and go.</span></div></div>
+<div class="setup">
+<div class="panel box">
+<h3>Who's drafting</h3>
+<div class="plist" id="plist"></div>
+<div class="row" style="margin-bottom:10px"><button class="go ghost" id="addhuman">Add a friend on this laptop</button></div>
+<div class="bots" id="bots"></div>
+<p class="note" id="pcount"></p>
+<div class="row" style="margin-top:6px"><button class="go red" id="gstart">Start the draft</button></div>
+</div>
+<div class="panel box">
+<div class="code">Room code<span>KQZR</span>Joining from other laptops comes next. For now, everyone plays on one screen.</div>
+<h3>House rules</h3>
+<ol class="rules">
+<li><b>Snake draft.</b> Pick order flips every round, so the last pick goes twice in a row.</li>
+<li><b>15-second shot clock.</b> Run out and the game panic-picks for you.</li>
+<li><b>Secret captain.</b> After the draft, each player quietly names one item to count double.</li>
+<li><b>Mr. Irrelevant.</b> The very last pick of the draft earns +5 if it beats anyone's first-round pick.</li>
+<li><b>Scoring.</b> On a 12-item board, #1 is worth 12, #12 is worth 1. Three rounds, highest total wins.</li>
+</ol>
+</div>
+</div>
+</div>
+
+<div id="gplay" hidden>
+<div class="scorebar" id="scorebar"></div>
+<div class="cathead"><span class="rd" id="rd"></span><h2 id="catname"></h2><span class="clock" id="clock" aria-live="off"></span></div>
+<div class="host box"><div class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></div>
+<div><b id="ghead"></b><span id="ghost" aria-live="polite"></span></div></div>
+<div id="gstage"></div>
+<div class="teams" id="teams"></div>
+</div>
+<p class="note">Bots are practice opponents for this prototype. Their guesses are noisy on purpose: some know a lot, one knows nothing.</p>
+</section>
+</main>
+
+<section class="why">
+<div class="in">
+<h2>Why Draft Day</h2>
+<ul>
+<li><b>The steal is the moment</b>Someone takes the pick you wanted and the room erupts. Knowing things helps, but so does timing and reading who's about to grab what.</li>
+<li><b>Anyone can win</b>Snake order, a secret captain and the Mr. Irrelevant bonus mean a late pick can swing a whole round. Nobody is out of it until the last reveal.</li>
+<li><b>The answers are surprising</b>Axolotls beat lions. Hollow Knight beats Fortnite. Real data from 2025 means nobody's sure, and being about half sure is where curiosity peaks.</li>
+<li><b>It never runs out</b>Any list of things people look up is a new category, and the numbers change every year, so last year's answers don't help.</li>
+</ul>
+<p class="note" style="color:inherit;opacity:.75">Data: English Wikipedia page views by people (not bots) for 1 Jan to 31 Dec 2025, from the <a href="https://wikimedia.org/api/rest_v1/">Wikimedia pageviews API</a>.</p>
+</div>
+</section>
+
+<script>
+{
+const CATS=__DATA__;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label=t=>t.replace(/ \((?:character|musician|restaurant|service|planet|moon|mythology|fruit|Marvel Comics)\)$/,"");
+const fmt=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+"M":Math.round(n/1e3)+"K";
+const mic=`<div class="mic"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0h-2a5 5 0 0 1-10 0zM11 18h2v4h-2z"/></svg></div>`;
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function shuffle(a,r=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("dd:"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("dd:"+k,JSON.stringify(v))}catch{}}};
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+
+/* ticker: real head-to-head upsets */
+{const r=rng(hash(today()));const facts=[];for(const c of CATS){const s=c.items.slice().sort((a,b)=>b[2]-a[2]);for(let k=0;k<3;k++){const i=Math.floor(r()*s.length*.5),j=i+1+Math.floor(r()*(s.length-i-1));if(j<s.length)facts.push(`${label(s[i][0])} ${fmt(s[i][2])} vs ${label(s[j][0])} ${fmt(s[j][2])}`)}}
+$("ticker").innerHTML=shuffle(facts,r).slice(0,14).map(f=>`<b>2025 LOOKUPS</b>${esc(f)}`).join("")}
+
+let mode="daily";
+function show(m){mode=m;$("daily").hidden=m!=="daily";$("group").hidden=m!=="group";$("tab-daily").setAttribute("aria-selected",m==="daily");$("tab-group").setAttribute("aria-selected",m==="group")}
+$("tab-daily").onclick=()=>show("daily");$("tab-group").onclick=()=>show("group");
+
+/* ===== Daily ===== */
+let D;
+function makeBoard(r){const c=pick(CATS,r);const s=c.items.slice().sort((a,b)=>b[2]-a[2]);const n=s.length,picks=[];
+for(let k=0;k<5;k++){const lo=Math.floor(k*n/5),hi=Math.floor((k+1)*n/5);picks.push(s[lo+Math.floor(r()*(hi-lo))])}
+return{cat:c.name,items:picks.sort((a,b)=>b[2]-a[2])}}
+function dstart(free){const key=today();const r=rng(hash(free?String(Math.random()):"daily"+key));const b=makeBoard(r);
+let order=shuffle([0,1,2,3,4],r);if(order.every((v,i)=>v===i))order.reverse();
+D={key,free,cat:b.cat,items:b.items,order,tries:[],done:false};
+const saved=!free&&store.get("day",null);if(saved&&saved.key===key)D=saved;drender()}
+function hintFor(s,i){return s===i?"ok":(s<i?"up":"down")}
+function drender(){const last=D.tries[D.tries.length-1];
+$("dcat").textContent=D.cat;$("dday").textContent=D.free?"Bonus board":"Daily board · "+D.key;
+$("dtries").innerHTML=[0,1,2].map(i=>`<i class="${i<D.tries.length?"used":""}"></i>`).join("");
+$("dlist").innerHTML=D.order.map((s,i)=>{const[t,e,n]=D.items[s];const cls=D.done?(s===i?"ok":hintFor(s,i)):(last&&last[i]===s?hintFor(s,i):"");
+const hint=D.done?`<span class="num">${fmt(n)}</span>${s===i?"":` · really #${s+1}`}`:(cls==="ok"?"✓ right spot":cls==="up"?"▲ goes higher":cls==="down"?"▼ goes lower":"");
+return `<li class="box ${cls}"><div class="pos">${i+1}</div><div class="sun"><span class="emo">${esc(e)}</span></div><div><div class="t">${esc(label(t))}</div><div class="s hint">${hint}</div></div>${D.done?"":`<div class="arrows"><button aria-label="Move ${esc(label(t))} up" data-u="${i}" ${i===0?"disabled":""}>▲</button><button aria-label="Move ${esc(label(t))} down" data-d="${i}" ${i===4?"disabled":""}>▼</button></div>`}</li>`}).join("");
+$("dlock").hidden=D.done;$("dfree").hidden=!D.done;
+if(D.done)dresult()}
+$("dlist").onclick=e=>{const b=e.target.closest("button");if(!b||D.done)return;const up=b.dataset.u!=null,i=+(up?b.dataset.u:b.dataset.d),j=up?i-1:i+1;if(j<0||j>4)return;[D.order[i],D.order[j]]=[D.order[j],D.order[i]];drender();$("dlist").querySelectorAll("button")[j*2+(up?0:1)]?.focus()};
+const lines=["Ouch. The internet disagrees with you.","One right. The internet is weird.","Two right. Getting warmer.","Three right. Not bad at all.","Four right, so close.","Perfect board."];
+$("dlock").onclick=()=>{D.tries.push(D.order.slice());const hits=D.order.filter((s,i)=>s===i).length;
+if(hits===5||D.tries.length===3){D.done=true;if(!D.free){const st=store.get("stats",{streak:0,played:0,last:null});const y=new Date();y.setDate(y.getDate()-1);const yk=`${y.getFullYear()}-${String(y.getMonth()+1).padStart(2,"0")}-${String(y.getDate()).padStart(2,"0")}`;st.played++;st.streak=hits===5?(st.last===yk?st.streak+1:1):0;st.last=D.key;store.set("stats",st)}
+$("dhost").textContent=hits===5?(D.tries.length===1?"First try. Are you secretly Wikipedia?":`Solved in ${D.tries.length}. Nice recovery.`):lines[hits]+" Here's how it really went."}
+else $("dhost").textContent=`${hits} of 5 in the right spot. ${3-D.tries.length} ${3-D.tries.length===1?"try":"tries"} left.`;
+if(!D.free)store.set("day",D);drender()};
+function dresult(){const sq=t=>t.map((s,i)=>s===i?"🟩":(s<i?"⬆️":"⬇️")).join("");const solved=D.tries[D.tries.length-1].every((s,i)=>s===i);
+const max=D.items[0][2];
+$("dside").innerHTML=`<h3>${solved?`Solved in ${D.tries.length}/3`:"Not this time"}</h3><div class="share" id="dshare">${esc(`Draft Day ${D.free?"bonus":D.key} · ${D.cat}\n${D.tries.map(sq).join("\n")}  ${solved?D.tries.length:"X"}/3`)}</div>
+<div class="row"><button class="go" id="dcopy">Copy result</button></div>
+<div class="bars">${D.items.map(([t,e,n])=>`<div class="bar"><span>${esc(e)} ${esc(label(t))}</span><i style="width:0" data-w="${n/max*100}"></i><span class="num">${fmt(n)}</span></div>`).join("")}</div>
+<p class="note">2025 Wikipedia page views. ${D.free?"":"A new board unlocks at midnight."}</p>`;
+$("dcopy").onclick=async()=>{try{await navigator.clipboard.writeText($("dshare").textContent);$("dcopy").textContent="Copied"}catch{$("dcopy").textContent="Copy blocked here"}};
+requestAnimationFrame(()=>requestAnimationFrame(()=>$("dside").querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%")));
+}
+$("dfree").onclick=()=>{dstart(true);$("dhost").textContent="Bonus board. Doesn't count toward your streak.";$("dside").innerHTML=sideHelp};
+const sideHelp=$("dside").innerHTML;
+function stats(){const st=store.get("stats",{streak:0,played:0});const a=$("sstreak"),b=$("splayed");if(a){a.textContent=st.streak;b.textContent=st.played}}
+
+/* ===== Draft room ===== */
+const COLORS=["#c8102e","#007f7d","#6b4fbb","#c26a00","#1f5fbf","#2e7d32"];
+const BOTS=[
+{id:"pat",name:"Professor Pat",blurb:"Reads Wikipedia for fun",noise:.25,lines:["Statistically, this is correct.","I've read this page. Twice.","The data does not lie."]},
+{id:"hype",name:"Hype Hannah",blurb:"Goes for whatever's famous",noise:.55,lines:["Everybody knows this one!","Main character energy.","That's a household name."]},
+{id:"cleo",name:"Copycat Cleo",blurb:"Watches what you do",noise:.7,lines:["Saw that coming.","Following the vibes.","Bold? No. Smart."]},
+{id:"gus",name:"Gremlin Gus",blurb:"Knows nothing, fears nothing",noise:2,lines:["Picked it because it looked funny.","Trust the chaos.","No regrets. Some regrets."]}];
+let players=[{name:"You",bot:null},{name:"",bot:"pat"},{name:"",bot:"hype"},{name:"",bot:"gus"}];
+const pname=p=>p.bot?BOTS.find(b=>b.id===p.bot).name:(p.name||"Player");
+function renderSetup(){$("plist").innerHTML=players.map((p,i)=>`<div class="pl"><span class="av" style="background:${COLORS[i]}">${esc(pname(p)[0])}</span>${p.bot?`<div><b>${esc(pname(p))}</b><small>Bot · ${esc(BOTS.find(b=>b.id===p.bot).blurb)}</small></div>`:`<input id="pn${i}" value="${esc(p.name)}" placeholder="Name" maxlength="14" aria-label="Player ${i+1} name">`}${i===0?"<span></span>":`<button class="x" data-rm="${i}" aria-label="Remove ${esc(pname(p))}">✕</button>`}</div>`).join("");
+const used=players.map(p=>p.bot);$("bots").innerHTML=BOTS.filter(b=>!used.includes(b.id)).map(b=>`<button class="botbtn" data-bot="${b.id}">+ ${esc(b.name)}</button>`).join("");
+$("pcount").textContent=players.length<2?"Add at least one more player.":`${players.length} drafters, ${players.length>=5?2:3} picks each.`;
+$("gstart").disabled=players.length<2;$("addhuman").disabled=players.length>=6;$("bots").querySelectorAll("button").forEach(b=>b.disabled=players.length>=6)}
+$("plist").addEventListener("input",e=>{const m=e.target.id.match(/^pn(\d)$/);if(m)players[+m[1]].name=e.target.value});
+$("plist").onclick=e=>{const b=e.target.closest("[data-rm]");if(b){players.splice(+b.dataset.rm,1);renderSetup()}};
+$("bots").onclick=e=>{const b=e.target.closest("[data-bot]");if(b&&players.length<6){players.push({name:"",bot:b.dataset.bot});renderSetup()}};
+$("addhuman").onclick=()=>{if(players.length<6){players.push({name:"",bot:null});renderSetup();$("pn"+(players.length-1))?.focus()}};
+
+let G,timer=null,botT=null;
+function clearTimers(){clearInterval(timer);clearTimeout(botT);timer=botT=null;$("clock").textContent=""}
+$("gstart").onclick=()=>{const cats=shuffle(CATS).slice(0,3);
+G={P:players.map((p,i)=>({name:pname(p),bot:p.bot?BOTS.find(b=>b.id===p.bot):null,color:COLORS[i],score:0})),cats,round:0};
+$("gsetup").hidden=true;$("gplay").hidden=false;startRound()};
+function startRound(){const c=G.cats[G.round];const n=G.P.length,per=n>=5?2:3;
+const items=shuffle(c.items).slice(0,12);
+G.items=items;G.taken={};G.picks=G.P.map(()=>[]);G.cap={};
+const base=[...Array(n).keys()].map(k=>(k+G.round)%n);G.seq=[];for(let r=0;r<per;r++)G.seq.push(...(r%2?base.slice().reverse():base));G.turn=0;
+$("teams").hidden=false;G.est=G.P.map(p=>p.bot?items.map(it=>it[2]*Math.exp(p.bot.noise*gauss())):null);
+$("rd").textContent=`Round ${G.round+1} of 3`;$("catname").textContent=`${c.emoji} Most looked up: ${c.name}`;
+draft()}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function scorebar(active){$("scorebar").innerHTML=G.P.map((p,i)=>`<span class="chip ${active===i?"turn":""}"><span class="av" style="background:${p.color}">${esc(p.name[0])}</span>${esc(p.name)} <em class="num">${p.score} pts</em></span>`).join("")}
+function teams(){$("teams").innerHTML=G.P.map((p,i)=>`<div class="team" style="border-top-color:${p.color}"><h3><span style="color:${p.color}">${esc(p.name)}</span><span>${G.picks[i].length}/${G.seq.length/G.P.length}</span></h3><ol>${G.picks[i].map(k=>`<li class="${G.cap[i]===k&&G.phase!=="draft"&&G.phase!=="captain"?"cap":""}">${esc(G.items[k][1])} ${esc(label(G.items[k][0]))}</li>`).join("")}</ol></div>`).join("")}
+function board(){const p=G.seq[G.turn],mine=G.P[p]&&!G.P[p].bot;$("gstage").innerHTML=`<div class="feed" id="feed" aria-live="polite">${esc(G.feed||"")}</div><div class="board">${G.items.map((it,k)=>{const w=G.taken[k];return `<button class="tile ${w!=null?"taken":""}" data-k="${k}" ${w!=null||!mine?"disabled":""}><span class="band">${esc(G.cats[G.round].name)}</span><span class="sun"><span class="emo">${esc(it[1])}</span></span><b>${esc(label(it[0]))}</b>${w!=null?`<span class="stamp ${k===G.lastK?"new":""}" style="color:${G.P[w].color}">Drafted<small>${esc(G.P[w].name)} · pick ${G.pickNo[k]}</small></span>`:""}</button>`}).join("")}</div>`}
+function draft(){G.phase="draft";G.feed=G.turn===0?"The board is set. Twelve items, one winner.":G.feed;G.pickNo=G.pickNo&&G.turn?G.pickNo:{};
+clearTimers();if(G.turn>=G.seq.length)return captains();
+const p=G.seq[G.turn],P=G.P[p],per=G.seq.length/G.P.length,rnd=Math.floor(G.turn/G.P.length)+1;
+$("ghead").textContent=`${P.name} is on the clock`;scorebar(p);teams();
+if(G.turn===G.seq.length-1)$("ghost").textContent="Last pick of the draft. Mr. Irrelevant gets +5 if it beats a first-round pick.";
+else if(G.turn>0&&G.seq[G.turn-1]===p)$("ghost").textContent="Back-to-back picks, the snake turns.";
+else $("ghost").textContent=`Pick ${G.turn+1} of ${G.seq.length}. Round ${rnd} of the draft.`;
+board();
+if(P.bot){$("clock").textContent="";botT=setTimeout(()=>take(p,botChoice(p)),900+Math.random()*900);return}
+let t=15;$("clock").textContent=t;timer=setInterval(()=>{t--;$("clock").textContent=t;if(t<=0){clearTimers();const free=G.items.map((_,k)=>k).filter(k=>G.taken[k]==null);take(p,pick(free),true)}},1000)}
+function botChoice(p){const free=G.items.map((_,k)=>k).filter(k=>G.taken[k]==null);
+return free.sort((a,b)=>G.est[p][b]-G.est[p][a])[0]}
+const verbs=["takes","snags","locks in","grabs","goes with","pounces on"];
+function take(p,k,panic){clearTimers();G.lastK=k;G.taken[k]=p;G.picks[p].push(k);G.pickNo[k]=G.turn+1;G.turn++;const P=G.P[p],nm=label(G.items[k][0]);
+G.feed=panic?`Shot clock! ${P.name} panic-picks ${nm}.`:P.bot?`${P.name} ${pick(verbs)} ${nm}. "${pick(P.bot.lines)}"`:`${P.name} ${pick(verbs)} ${nm}.`;
+draft()}
+$("gstage").addEventListener("click",e=>{const b=e.target.closest(".tile");if(!b||b.disabled||G.phase!=="draft")return;take(G.seq[G.turn],+b.dataset.k)});
+
+/* captains: bots choose, humans pass the laptop */
+function captains(){G.phase="captain";clearTimers();scorebar(-1);teams();
+G.P.forEach((P,i)=>{if(P.bot)G.cap[i]=G.picks[i].slice().sort((a,b)=>G.est[i][b]-G.est[i][a])[0]});
+G.capQ=G.P.map((P,i)=>i).filter(i=>!G.P[i].bot);capNext()}
+function capNext(){const i=G.capQ.shift();if(i==null)return reveal();const P=G.P[i],multi=G.P.filter(p=>!p.bot).length>1;
+$("ghead").textContent="Secret captains";$("ghost").textContent="Each player picks one of their items to count double. Nobody sees it until the reveal.";
+$("teams").hidden=true;
+const pickScreen=()=>{$("gstage").innerHTML=`<div class="panel box"><h3 style="color:${P.color}">${esc(P.name)}, choose your captain</h3><div class="board">${G.picks[i].map(k=>`<button class="tile" data-cap="${k}"><span class="band">Make captain</span><span class="sun"><span class="emo">${esc(G.items[k][1])}</span></span><b>${esc(label(G.items[k][0]))}</b></button>`).join("")}</div></div>`;
+$("gstage").querySelectorAll("[data-cap]").forEach(b=>b.onclick=()=>{G.cap[i]=+b.dataset.cap;capNext()})};
+if(multi){$("gstage").innerHTML=`<div class="cover"><h2>Pass it to ${esc(P.name)}</h2><p>Everyone else, look away.</p><button class="go" id="ready">I'm ${esc(P.name)}, show me</button></div>`;$("ready").onclick=pickScreen}else pickScreen()}
+
+/* reveal: worst to best */
+function reveal(){G.phase="reveal";$("teams").hidden=false;teams();
+const ranked=G.items.map((_,k)=>k).sort((a,b)=>G.items[b][2]-G.items[a][2]);const N=ranked.length;
+const rankOf={};ranked.forEach((k,r)=>rankOf[k]=r);
+const firsts=G.seq.slice(0,G.P.length).map((p,j)=>Object.keys(G.pickNo).find(k=>G.pickNo[k]===j+1)).map(Number);
+const lastK=+Object.keys(G.pickNo).find(k=>G.pickNo[k]===G.seq.length);
+const irr=firsts.some(f=>rankOf[lastK]<rankOf[f]);
+G.round_pts=G.P.map(()=>0);
+$("ghead").textContent="The reveal";$("ghost").textContent="Counting up from the bottom of the board.";
+$("gstage").innerHTML=`<div class="reveal" id="rv"></div><div class="row" style="margin-top:12px"><button class="go ghost" id="skip">Skip to the end</button></div>`;
+let step=N-1;const rows=[];
+const one=()=>{if(step<0)return endRound(irr,lastK);const k=ranked[step],[t,e,n]=G.items[k],w=G.taken[k],base=N-step;let pts=0,tags="";
+if(w!=null){pts=base;if(G.cap[w]===k){pts*=2;tags+=`<span class="bonus">★ captain ×2</span>`}if(k===lastK&&irr){pts+=5;tags+=`<span class="bonus">Mr. Irrelevant +5</span>`}G.round_pts[w]+=pts;G.P[w].score+=pts}
+rows.unshift(`<div class="rv ${w==null?"dud":""} ${step<3?"top3":""}"><span class="pos">#${step+1}</span><span class="sun"><span class="emo">${esc(e)}</span></span><div><b>${esc(label(t))}</b><span class="big num">${fmt(n)}</span>${tags}<div class="who" style="color:${w!=null?G.P[w].color:"var(--mute)"}">${w!=null?esc(G.P[w].name)+` · pick ${G.pickNo[k]}`:"Undrafted"}</div></div><span class="pts num">${w!=null?"+"+pts:""}</span></div>`);
+$("rv").innerHTML=rows.join("");scorebar(-1);
+if(step<=2)$("ghost").textContent=step===0?`And the most looked-up ${G.cats[G.round].name.toLowerCase()} item of 2025...`:"Top three. This is where rounds flip.";
+step--;if(fast)one();else botT=setTimeout(one,step<2?1500:800)};
+let fast=false;$("skip").onclick=()=>{clearTimeout(botT);fast=true;one()};
+one()}
+function endRound(irr,lastK){clearTimers();const best=Math.max(...G.round_pts),w=G.round_pts.indexOf(best);
+const lead=Math.max(...G.P.map(p=>p.score));
+$("ghead").textContent=`${G.P[w].name} wins round ${G.round+1} with ${best} points`;
+$("ghost").textContent=irr?`Mr. Irrelevant came through: ${label(G.items[lastK][0])} beat a first-round pick.`:"No Mr. Irrelevant miracle this time.";
+const last=G.round===2;
+$("gstage").insertAdjacentHTML("beforeend",`<div class="row" style="margin-top:12px"><button class="go red" id="nextr">${last?"Final results":"Next round"}</button></div>`);$("skip")?.remove();
+$("nextr").onclick=()=>{if(last)return final();G.round++;startRound()}}
+function final(){clearTimers();const order=G.P.map((p,i)=>i).sort((a,b)=>G.P[b].score-G.P[a].score);const top=G.P[order[0]];const max=top.score||1;
+$("ghead").textContent=`${top.name} wins Draft Day`;$("ghost").textContent=top.bot?`"${pick(top.bot.lines)}"`:"Champion. Screenshot it before anyone argues.";
+$("catname").textContent="Final standings";$("rd").textContent="Full time";
+$("teams").hidden=true;
+$("gstage").innerHTML=`<div class="bars podium">${order.map(i=>`<div class="bar"><span style="color:${G.P[i].color}">${esc(G.P[i].name)}</span><i style="width:0;background:${G.P[i].color}" data-w="${G.P[i].score/max*100}"></i><span class="num">${G.P[i].score}</span></div>`).join("")}</div><div class="row"><button class="go red" id="again">Run it back</button><button class="go ghost" id="tosetup">Change players</button></div>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>$("gstage").querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%")));
+$("again").onclick=()=>$("gstart").onclick();$("tosetup").onclick=()=>{$("gplay").hidden=true;$("gsetup").hidden=false;renderSetup()}}
+
+const boot=d=>{dstart(false);stats();renderSetup();show(d&&d.mode==="group"?"group":"daily")};
+window.claude?.hot?.snapshot?.(()=>({mode}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
