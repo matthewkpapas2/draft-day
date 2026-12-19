@@ -408,19 +408,29 @@ const SOLO=[{name:"You",bot:null},{name:"",bot:"pat"},{name:"",bot:"hype"},{name
 const dseed=()=>"dd7"+dkey();
 function planFor(seed){const r=rng(hash(seed));const ss=shuffle(THEMES,r).slice(0,3).map(t=>t==="Mix"?null:pick(STATS.filter(x=>x.theme===t),r));return{ss,off:Math.floor(r()*4)}}
 const NB=5,MAXP=NB*100,NS=40,SITE="https://matthewkpapas2.github.io/draft-day/";
+/* Shared draft board. Paste the Firebase Realtime Database address here (it is public by design; database.rules.json controls access). Empty = sample players only. */
+const FB_URL="";
 const score1=(s,t)=>s===t?20:Math.abs(s-t)===1?10:0;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
-const CLOUD={db:null,uid:null,real:[]};
+const CLOUD={db:null,uid:null,real:[],fb:false,live:false};
+const fbu=p=>{const [b,q]=FB_URL.split("?");return b.replace(/\/+$/,"")+"/draftday/scores/"+p+".json"+(q?"?"+q:"")};
+const fbid=()=>{let id=store.get("pid",null);if(!/^[a-z0-9]{20}$/.test(id||"")){const a=new Uint8Array(20);crypto.getRandomValues(a);id=Array.from(a,x=>(x%36).toString(36)).join("");store.set("pid",id)}return id};
+const cumOf=x=>{x=x||{};const pts=Math.round(+x.pts),c=x.cum;if(!(pts>=0&&pts<=MAXP))return null;return Array.isArray(c)&&c.length===NB&&c.every((v,i)=>typeof v==="number"&&v>=0&&v<=MAXP&&(!i||v>=c[i-1]))&&c[NB-1]===pts?c.slice():Array.from({length:NB},(_,i)=>Math.round(pts*(i+1)/NB))};
+const cloudShow=()=>{if(B&&B.live)bmeter(null);else if(mode==="daily"&&!showing)dland()};
 let FIELD={seed:"",sample:[]},showing=null;
 function sampleField(seed,boards){if(FIELD.seed===seed)return;const r=rng(hash("field"+seed));FIELD={seed,sample:Array.from({length:NS},()=>{const nz=.12+1.5*r()**1.4,cum=[];boards.reduce((tot,bd)=>{const sl=Array(5).fill(null);bd.items.forEach((it,k)=>{const e=it.v*Math.exp(nz*gauss(r)),p=bd.pool.filter(v=>v>e).length/bd.pool.length;let s=Math.min(4,Math.floor(p*5));
 if(sl[s]!=null){let best=-1,d0=9;sl.forEach((x,j)=>{if(x==null){const d=Math.abs(j-s)+r()*.1;if(d<d0){d0=d;best=j}}});s=best}sl[s]=k});tot+=sl.reduce((a,k,s)=>a+score1(s,bd.truth[k]),0);cum.push(tot);return tot},0);return cum})}}
-const others=daily=>daily?FIELD.sample.concat(CLOUD.real):FIELD.sample;
+const others=daily=>daily?(CLOUD.live?CLOUD.real:FIELD.sample.concat(CLOUD.real)):FIELD.sample;
 const rankAt=(pts,n,daily)=>n<1?null:1+others(daily).filter(c=>c[n-1]>pts).length;
 const rankOf=(pts,daily)=>rankAt(pts,NB,daily);
 const fieldN=daily=>others(daily).length+1;
-async function cloudLoad(){if(!CLOUD.db)return;try{const snap=await CLOUD.db.collection("scores").where("day","==",dkey()).get();CLOUD.real=snap.docs.filter(d=>d.id!==CLOUD.uid).map(d=>{const x=d.data()||{},pts=Math.round(+x.pts),c=x.cum;if(!(pts>=0&&pts<=MAXP))return null;return Array.isArray(c)&&c.length===NB&&c.every((v,i)=>typeof v==="number"&&v>=0&&v<=MAXP&&(!i||v>=c[i-1]))&&c[NB-1]===pts?c.slice():Array.from({length:NB},(_,i)=>Math.round(pts*(i+1)/NB))}).filter(Boolean);if(B&&B.live)bmeter(null);else if(mode==="daily"&&!showing)dland()}catch(e){}}
-async function cloudInit(){try{const ok=()=>window.claude&&typeof window.claude.use==="function";for(let i=0;i<20&&!ok();i++)await new Promise(r=>setTimeout(r,500));if(!ok())return;const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db)return;CLOUD.db=db;CLOUD.uid=user?await user.id():null;await cloudLoad();const mine=store.get("rres3",null);if(mine&&mine.key===dkey())cloudSave(mine)}catch(e){}}
-async function cloudSave(res){if(!CLOUD.db||!CLOUD.uid)return;try{let t=0;await CLOUD.db.doc("scores/"+CLOUD.uid).set({day:res.key,pts:res.pts,cum:res.log.map(l=>t+=l.pts),at:Date.now()})}catch(e){}}
+async function cloudLoad(){if(CLOUD.fb){try{const r=await fetch(fbu(dkey()),{cache:"no-store"});if(!r.ok)throw 0;const o=await r.json()||{};CLOUD.real=Object.keys(o).filter(k=>k!==CLOUD.uid).map(k=>cumOf(o[k])).filter(Boolean);CLOUD.live=true;cloudShow()}catch(e){}return}
+if(!CLOUD.db)return;try{const snap=await CLOUD.db.collection("scores").where("day","==",dkey()).get();CLOUD.real=snap.docs.filter(d=>d.id!==CLOUD.uid).map(d=>cumOf(d.data())).filter(Boolean);cloudShow()}catch(e){}}
+async function cloudInit(){try{if(FB_URL){CLOUD.fb=true;CLOUD.uid=fbid();await cloudLoad();if(CLOUD.live){const mine=store.get("rres3",null);if(mine&&mine.key===dkey()&&!mine.sent)cloudSave(mine);return}CLOUD.fb=false;CLOUD.uid=null}
+const ok=()=>window.claude&&typeof window.claude.use==="function";for(let i=0;i<20&&!ok();i++)await new Promise(r=>setTimeout(r,500));if(!ok())return;const [db,user]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db)return;CLOUD.db=db;CLOUD.uid=user?await user.id():null;await cloudLoad();const mine=store.get("rres3",null);if(mine&&mine.key===dkey())cloudSave(mine)}catch(e){}}
+async function cloudSave(res){let t=0;const cum=res.log.map(l=>t+=l.pts);
+if(CLOUD.fb){try{const r=await fetch(fbu(res.key+"/"+CLOUD.uid),{method:"PUT",body:JSON.stringify({pts:res.pts,cum,at:{".sv":"timestamp"}})});if(r.ok||r.status===401||r.status===403){const m=store.get("rres3",null);if(m&&m.key===res.key){m.sent=true;store.set("rres3",m)}}await cloudLoad()}catch(e){}return}
+if(!CLOUD.db||!CLOUD.uid)return;try{await CLOUD.db.doc("scores/"+CLOUD.uid).set({day:res.key,pts:res.pts,cum,at:Date.now()})}catch(e){}}
 let B=null,bT=[];
 const bclear=()=>{bT.forEach(clearTimeout);bT=[]};
 const later=(f,ms)=>bT.push(setTimeout(f,RM?Math.min(ms,80):ms));
@@ -431,7 +441,7 @@ return{theme:m.theme,title:m.title,q:m.q,pre:m.pre,items:its,truth,pool:(st?st.i
 function bstart(daily){bclear();fast=false;showing=null;const key=dkey(),seed=daily?"rk1"+key:"p"+Math.random();B={key,daily,seed,live:true,i:0,log:[],pts:0,peekUsed:false,peek:false,phase:"",boards:makeBoards(seed)};sampleField(seed,B.boards);
 if(daily){const pg=store.get("rprog3",null);if(pg&&pg.key===key&&pg.i<NB){B.i=pg.i;B.log=pg.log;B.pts=pg.pts;B.peekUsed=pg.peekUsed}cloudLoad()}
 $("bland").hidden=true;$("bplay").hidden=false;bmeter(null);bboard()}
-function bmeter(from){const el=$("bpick"),N=fieldN(B.daily),to=rankAt(B.pts,B.log.length,B.daily);$("bof").textContent=`of ${N} players`;$("bfill").style.width=(to==null?0:N>1?(N-to)/(N-1)*100:100)+"%";
+function bmeter(from){const el=$("bpick"),N=fieldN(B.daily),to=rankAt(B.pts,B.log.length,B.daily);$("bof").textContent=`of ${plural(N,"player")}`;$("bfill").style.width=(to==null?0:N>1?(N-to)/(N-1)*100:100)+"%";
 if(to==null){el.textContent="–";return to}if(from==null||from===to||RM){el.textContent="#"+to;if(from!==to)el.className="hit";return to}
 el.className="";const n=to-from,t0=performance.now(),ms=Math.min(900,90*Math.abs(n)+200);const f=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent="#"+(from+Math.round(n*p));if(p<1)requestAnimationFrame(f);else el.className="hit"};requestAnimationFrame(f);return to}
 function bdots(){$("bdots").innerHTML=B.boards.map((_,j)=>{const l=B.log[j];return `<i class="${l?(l.pts>=80?"g1":l.pts>=40?"g2":"g0"):j===B.i?"now":""}"></i>`}).join("")}
@@ -477,13 +487,13 @@ $("bplay").hidden=true;$("bland").hidden=false;
 $("dday").textContent=(practice?"Practice game":"Daily")+" · "+new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
 if(!res){$("dcat").textContent="Rank them blind";
 $("dsub").textContent="Five tiles arrive one at a time. Lock each into your top 5 before you see the next. No take-backs.";
-$("dbody").innerHTML=`<button class="go full" id="dgo">${mid?`Continue at board ${pg.i+1}`:"Start today's game"}</button><div class="ptkey"><span>Right spot <b>20</b></span><span>One spot off <b>10</b></span><span>Best score today <b>#1 overall pick</b></span></div>${CLOUD.db&&CLOUD.uid?`<p class="note" style="margin:14px 0 0">Your score joins the shared draft board for today, without your name.</p>`:""}`;
+$("dbody").innerHTML=`<button class="go full" id="dgo">${mid?`Continue at board ${pg.i+1}`:"Start today's game"}</button><div class="ptkey"><span>Right spot <b>20</b></span><span>One spot off <b>10</b></span><span>Best score today <b>#1 overall pick</b></span></div>${(CLOUD.live||CLOUD.db)&&CLOUD.uid?`<p class="note" style="margin:14px 0 0">Your score joins the shared draft board for today, without your name.</p>`:""}`;
 $("dgo").onclick=()=>bstart(true);return}
 sampleField(res.seed,makeBoards(res.seed));const daily=!practice,n=rankOf(res.pts,daily),N=fieldN(daily),real=daily?CLOUD.real.length+1:0;
 $("dcat").textContent=`You went #${n} overall`;
-$("dsub").textContent=`Out of ${N} players ${daily?"so far today":"in this practice game"} · ${res.pts} of ${MAXP} points`;
+$("dsub").textContent=`${N===1?"First on the board today":`Out of ${N} players ${daily?"so far today":"in this practice game"}`} · ${res.pts} of ${MAXP} points`;
 const share=`Draft Day ${res.key}\n#${n} overall pick of ${N} · ${res.pts}/${MAXP}\n${res.log.map(l=>l.marks.map(m=>m===20?"🟩":m===10?"🟨":"⬜").join("")).join("\n")}\nPlay: ${SITE}`;
-$("dbody").innerHTML=`<div class="meter" style="margin-bottom:6px"><div class="mbar"><i style="width:${N>1?(N-n)/(N-1)*100:100}%"></i></div><div class="mends"><span>Last pick</span><span>#1 overall pick</span></div></div><p class="note" style="margin:0 0 16px">${daily?`The board for today has ${plural(real,"real player")} and ${NS} sample players. `:`This board is ${NS} sample players. `}Sample players are test data for this prototype.</p>${res.log.map(l=>`<div class="rr"><div><b>${esc(l.theme)}</b><small>${l.pts} points</small></div><div>${l.marks.map(m=>`<i class="sqr ${m===20?"ok":m===10?"mid":""}"></i>`).join("")}</div></div>`).join("")}<p class="key"><i class="sqr ok"></i>right spot, 20<i class="sqr mid"></i>one spot off, 10<i class="sqr"></i>miss</p>${practice?"":`<div class="share" id="dshare">${esc(share)}</div>`}<div class="row" style="margin-top:16px">${practice?"":`<button class="go" id="dcopy">Copy result</button>`}<button class="go ${practice?"":"ghost"}" id="dfree">${practice?"Play another":"Play a practice game"}</button>${practice?`<button class="go ghost" id="dback">Back to today</button>`:""}</div>${practice?"":`<p class="note" style="text-align:left;margin:14px 0 0">Your pick can change as more people play today. A new game unlocks at midnight.</p>`}`;
+$("dbody").innerHTML=`<div class="meter" style="margin-bottom:6px"><div class="mbar"><i style="width:${N>1?(N-n)/(N-1)*100:100}%"></i></div><div class="mends"><span>Last pick</span><span>#1 overall pick</span></div></div><p class="note" style="margin:0 0 16px">${daily&&CLOUD.live?`Everyone on the board for today is a real player. No names are saved.`:`${daily?`The board for today has ${plural(real,"real player")} and ${NS} sample players. `:`This board is ${NS} sample players. `}Sample players are test data for this prototype.`}</p>${res.log.map(l=>`<div class="rr"><div><b>${esc(l.theme)}</b><small>${l.pts} points</small></div><div>${l.marks.map(m=>`<i class="sqr ${m===20?"ok":m===10?"mid":""}"></i>`).join("")}</div></div>`).join("")}<p class="key"><i class="sqr ok"></i>right spot, 20<i class="sqr mid"></i>one spot off, 10<i class="sqr"></i>miss</p>${practice?"":`<div class="share" id="dshare">${esc(share)}</div>`}<div class="row" style="margin-top:16px">${practice?"":`<button class="go" id="dcopy">Copy result</button>`}<button class="go ${practice?"":"ghost"}" id="dfree">${practice?"Play another":"Play a practice game"}</button>${practice?`<button class="go ghost" id="dback">Back to today</button>`:""}</div>${practice?"":`<p class="note" style="text-align:left;margin:14px 0 0">Your pick can change as more people play today. A new game unlocks at midnight.</p>`}`;
 const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
 on("dcopy",async()=>{try{await navigator.clipboard.writeText($("dshare").textContent);$("dcopy").textContent="Copied"}catch{$("dcopy").textContent="Copy blocked here"}});
 on("dfree",()=>bstart(false));on("dback",()=>dland())}

@@ -18,3 +18,13 @@ A browser party game about what is biggest: most followed, most streamed, most l
 ## Data
 
 Wikipedia lookups are 2025 page views from the Wikimedia pageviews API. Follower, stream, sales, restaurant and sports numbers come from Wikipedia's lists, read in December 2026, and have not been checked against a second source.
+
+## Shared draft board (Firebase)
+
+The daily draft board can rank real players against each other through a Firebase Realtime Database.
+
+- `FB_URL` near the top of the script in `template_rank.html` holds the database address. Empty means the board is sample players only.
+- `database.rules.json` is pasted into the database's Rules tab. Anyone can read one day's scores and add one score per device per day. Scores can't be changed or deleted, and no names are stored.
+- A score is saved at `draftday/scores/<date>/<random device id>` as `{pts, cum[5], at}`.
+- Once the database answers, the daily board is real players only. If it can't be reached, the game falls back to sample players.
+- If the same Firebase project also serves another game, merge the rule sets before pasting, because pasting replaces the whole file.

@@ -1,0 +1,23 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "draftday": {
+      "scores": {
+        "$day": {
+          ".read": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)",
+          "$pid": {
+            ".write": "!data.exists() && newData.exists()",
+            ".validate": "$day.matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) && $pid.matches(/^[a-z0-9]{20}$/) && newData.hasChildren(['pts', 'cum', 'at']) && newData.child('cum').hasChildren(['0', '1', '2', '3', '4']) && newData.child('cum/4').val() === newData.child('pts').val()",
+            "pts": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 500" },
+            "cum": {
+              "$i": { ".validate": "$i.matches(/^[0-4]$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 500" }
+            },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
