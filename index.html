@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Draft Day</title>
+<meta name="description" content="Rank them blind. Five tiles arrive one at a time and you lock each into your top 5 with no take-backs. Best score of the day is the #1 overall pick.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Draft Day">
+<meta property="og:description" content="Rank them blind. Five tiles, one at a time, no take-backs. Can you go #1 overall today?">
+<meta property="og:url" content="https://matthewkpapas2.github.io/draft-day/">
+<meta property="og:image" content="https://matthewkpapas2.github.io/draft-day/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Draft Day, a party guessing game about what is biggest: most looked up, most followed, most streamed. Solo, you play five blind-ranking boards a day: tiles arrive one at a time and you lock each into your top five before seeing the next, then the real numbers score your ladder and place you on the draft board against everyone else who played that day, where the best score is the number one overall pick. With friends and bots, you take turns drafting from a board of color-coded tiles, secretly name a captain, then watch an animated reveal and score race decide the winner. Clean look with bright color blocks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -398,7 +407,7 @@ const nth=n=>["1st","2nd","3rd","4th","5th","6th"][n-1];
 const SOLO=[{name:"You",bot:null},{name:"",bot:"pat"},{name:"",bot:"hype"},{name:"",bot:"gus"}];
 const dseed=()=>"dd7"+dkey();
 function planFor(seed){const r=rng(hash(seed));const ss=shuffle(THEMES,r).slice(0,3).map(t=>t==="Mix"?null:pick(STATS.filter(x=>x.theme===t),r));return{ss,off:Math.floor(r()*4)}}
-const NB=5,MAXP=NB*100,NS=40;
+const NB=5,MAXP=NB*100,NS=40,SITE="https://matthewkpapas2.github.io/draft-day/";
 const score1=(s,t)=>s===t?20:Math.abs(s-t)===1?10:0;
 const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
 const CLOUD={db:null,uid:null,real:[]};
@@ -473,7 +482,7 @@ $("dgo").onclick=()=>bstart(true);return}
 sampleField(res.seed,makeBoards(res.seed));const daily=!practice,n=rankOf(res.pts,daily),N=fieldN(daily),real=daily?CLOUD.real.length+1:0;
 $("dcat").textContent=`You went #${n} overall`;
 $("dsub").textContent=`Out of ${N} players ${daily?"so far today":"in this practice game"} · ${res.pts} of ${MAXP} points`;
-const share=`Draft Day ${res.key}\n#${n} overall pick of ${N} · ${res.pts}/${MAXP}\n${res.log.map(l=>l.marks.map(m=>m===20?"🟩":m===10?"🟨":"⬜").join("")).join("\n")}`;
+const share=`Draft Day ${res.key}\n#${n} overall pick of ${N} · ${res.pts}/${MAXP}\n${res.log.map(l=>l.marks.map(m=>m===20?"🟩":m===10?"🟨":"⬜").join("")).join("\n")}\nPlay: ${SITE}`;
 $("dbody").innerHTML=`<div class="meter" style="margin-bottom:6px"><div class="mbar"><i style="width:${N>1?(N-n)/(N-1)*100:100}%"></i></div><div class="mends"><span>Last pick</span><span>#1 overall pick</span></div></div><p class="note" style="margin:0 0 16px">${daily?`The board for today has ${plural(real,"real player")} and ${NS} sample players. `:`This board is ${NS} sample players. `}Sample players are test data for this prototype.</p>${res.log.map(l=>`<div class="rr"><div><b>${esc(l.theme)}</b><small>${l.pts} points</small></div><div>${l.marks.map(m=>`<i class="sqr ${m===20?"ok":m===10?"mid":""}"></i>`).join("")}</div></div>`).join("")}<p class="key"><i class="sqr ok"></i>right spot, 20<i class="sqr mid"></i>one spot off, 10<i class="sqr"></i>miss</p>${practice?"":`<div class="share" id="dshare">${esc(share)}</div>`}<div class="row" style="margin-top:16px">${practice?"":`<button class="go" id="dcopy">Copy result</button>`}<button class="go ${practice?"":"ghost"}" id="dfree">${practice?"Play another":"Play a practice game"}</button>${practice?`<button class="go ghost" id="dback">Back to today</button>`:""}</div>${practice?"":`<p class="note" style="text-align:left;margin:14px 0 0">Your pick can change as more people play today. A new game unlocks at midnight.</p>`}`;
 const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
 on("dcopy",async()=>{try{await navigator.clipboard.writeText($("dshare").textContent);$("dcopy").textContent="Copied"}catch{$("dcopy").textContent="Copy blocked here"}});
